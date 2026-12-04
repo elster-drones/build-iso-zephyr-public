@@ -169,6 +169,8 @@ def capture_runtime(build, staging, config, base, env):
                 ),
                 None,
             )
+            if required is None:
+                continue
         if required and "/" in required:
             command = command.replace(required, Path(required).name)
             required = Path(required).name
@@ -421,8 +423,9 @@ def isolate(command, firmware, engine, base, executable):
     roots = [ROOT, base.parent, Path(sys.executable).parent.parent]
     if executable:
         roots.append(Path(shutil.which(executable) or executable).resolve().parent)
-    if os.environ.get("ZEPHYR_SDK_INSTALL_DIR"):
-        roots.append(Path(os.environ["ZEPHYR_SDK_INSTALL_DIR"]))
+    for key in ("ZEPHYR_SDK_INSTALL_DIR", "ZEPHYR_HOSTTOOLS_DIR"):
+        if location := os.environ.get(key):
+            roots.append(Path(location))
     for root in dict.fromkeys(roots):
         wrapper += ["--ro-bind", str(root), str(root)]
     for directory in (firmware, engine):
@@ -710,13 +713,22 @@ def enrich(bundle, build, base):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("operation", choices=["describe", "run", "enrich"])
-    p.add_argument("--bundle", type=Path, required=True)
+    p.add_argument("operation", choices=["capture", "describe", "run", "enrich"])
+    p.add_argument("--bundle", type=Path)
     p.add_argument("--zephyr-base", type=Path, required=True)
     p.add_argument("--build-dir", type=Path)
+    p.add_argument("--staging", type=Path)
     p.add_argument("--contract", type=Path)
     p.add_argument("--output", type=Path)
     a = p.parse_args()
+    if a.operation == "capture":
+        if a.build_dir is None or a.staging is None:
+            p.error("capture requires --build-dir and --staging")
+        config = json.loads((a.staging / "build-config.json").read_text())
+        capture_runtime(a.build_dir, a.staging, config, a.zephyr_base, os.environ)
+        return
+    if a.bundle is None:
+        p.error(f"{a.operation} requires --bundle")
     init_twister(a.zephyr_base)
     if a.operation == "enrich":
         enrich(a.bundle, a.build_dir, a.zephyr_base)

@@ -12,13 +12,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: sudo apt-get update && sudo apt-get install -y device-tree-compiler qemu-system-x86
+      - run: sudo apt-get update && sudo apt-get install -y device-tree-compiler qemu-system-arm qemu-system-misc qemu-system-x86
       - uses: actions/cache@v4
         with:
           path: ~/.cache/openfactory/zephyr
           key: zephyr-4.4.2-sdk-1.0.1-${{ runner.os }}-${{ hashFiles('west.yml', 'requirements-lock.txt') }}
       - run: python -m pip install --constraint requirements-lock.txt pytest PyYAML
       - run: python -m pytest -q tests
-      - run: ./build.sh --config config/${{ matrix.config }}.json
+      - env:
+          SDK_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          export NETRC="$RUNNER_TEMP/zephyr-sdk.netrc"
+          trap 'rm -f "$NETRC"' EXIT
+          umask 077
+          printf 'machine api.github.com login x-access-token password %s\n' "$SDK_GITHUB_TOKEN" > "$NETRC"
+          unset SDK_GITHUB_TOKEN
+          umask 022
+          ./build.sh --config config/${{ matrix.config }}.json
       - if: matrix.config == 'zephyr'
         run: python3 tools/smoke.py build/zephyr

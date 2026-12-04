@@ -214,9 +214,18 @@ def package(build: Path, config: dict, workspace: Path, env: dict, output: Path)
                 "architecture": TARGETS[domain_target]["architecture"],
             }
         )
-    from runtime import capture_runtime
-
-    capture_runtime(build, staging, config, workspace / "zephyr", env)
+    run(
+        shutil.which("python", path=env["PATH"]),
+        ROOT / "tools/runtime.py",
+        "capture",
+        "--build-dir",
+        build,
+        "--staging",
+        staging,
+        "--zephyr-base",
+        workspace / "zephyr",
+        env=env,
+    )
     files = {
         str(p.relative_to(staging)): sha256(p)
         for p in sorted(staging.rglob("*"))
