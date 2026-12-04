@@ -1,0 +1,7 @@
+tests:
+  openfactory.custom.boot:
+    harness: console
+    harness_config:
+      type: one_line
+      regex:
+        - "OpenFactory custom Zephyr application ready"
