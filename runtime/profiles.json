@@ -18,6 +18,17 @@
     "systick_hz": 32000000,
     "scope": "CPU boot and USART1 console; clock readiness is modeled because the upstream STM32L151 fixed PLLRDY tag cannot model PLL disable. Radio, sensors, electrical behavior and physical hardware remain untested."
   },
+  "az3166_iotdevkit/stm32f412rx": {
+    "name": "renode",
+    "model": "platforms/cpus/stm32f412.repl",
+    "model_edits": [
+      ["0x08000000\n    size: 0x200000", "0x08000000\n    size: 0x100000"],
+      ["systickFrequency: 72000000", "systickFrequency: 96000000"],
+      ["        ApplySVD @https://dl.antmicro.com/projects/renode/svd/STM32F40x.svd.gz", ""]
+    ],
+    "uart": "sysbus.usart6",
+    "scope": "AZ3166 STM32F412 CPU boot and USART6 console only. Sensors, display, Wi-Fi and physical hardware remain untested."
+  },
   "nrf52840dk/nrf52840": {
     "name": "renode",
     "model": "platforms/boards/nrf52840dk_nrf52840.repl",

@@ -85,12 +85,13 @@ def test_enrichment_preserves_delivered_executable_bytes(tmp_path):
     assert runtime.digest(path) == first_digest
 
 
-def test_nrf52840dk_console_test_uses_its_exact_board_renode_profile(tmp_path):
+@pytest.mark.parametrize("board", ["nrf52840dk/nrf52840", "az3166_iotdevkit/stm32f412rx"])
+def test_console_test_uses_its_exact_board_renode_profile(tmp_path, board):
     test = {"id": "sample.basic.helloworld", "harness": "console", "harness_config": {}, "timeout": 60}
-    contract = runtime.describe(bundle(tmp_path, board="nrf52840dk/nrf52840", test=test), tmp_path)
+    contract = runtime.describe(bundle(tmp_path, board=board, test=test), tmp_path)
     assert contract["blocked_reason"] is None
     assert contract["launches"] == [
-        {"name": "renode", "exec": "renode", "profile": "nrf52840dk/nrf52840"}
+        {"name": "renode", "exec": "renode", "profile": board}
     ]
 
 
@@ -125,3 +126,18 @@ def test_renode_model_corrections_belong_to_their_own_board_profile(tmp_path, mo
     model = (wistrio / "platform.repl").read_text()
     assert '"RCC_CR"' not in model
     assert f'rccCr: Python.PythonPeripheral @ sysbus 0x40023800\n    size: 0x4\n    initable: true\n    filename: "{runtime.ROOT}/runtime/wistrio/rcc_cr.py"' in model
+
+    cpu = emulator / "platforms/cpus"
+    (cpu / "stm32f412.repl").write_text('using "./stm32f4.repl"\nusart6: UART.STM32_UART\n')
+    (cpu / "stm32f4.repl").write_text(
+        'flash: Memory.MappedMemory @ sysbus 0x08000000\n    size: 0x200000\n'
+        '    systickFrequency: 72000000\n'
+        '        ApplySVD @https://dl.antmicro.com/projects/renode/svd/STM32F40x.svd.gz\n'
+    )
+    az = tmp_path / "az"
+    az.mkdir()
+    runtime.renode_command(runtime.PROFILES["az3166_iotdevkit/stm32f412rx"], tmp_path, az, tmp_path)
+    model = (az / "platform.repl").read_text()
+    assert "using " not in model and "ApplySVD" not in model
+    assert "size: 0x100000" in model and "systickFrequency: 96000000" in model
+    assert "usart6:" in model and "sysbus.usart6 CreateFileBackend" in (az / "boot.resc").read_text()

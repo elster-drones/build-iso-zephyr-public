@@ -341,7 +341,11 @@ def renode_command(profile, firmware, output, base):
     if profile.get("script"):
         load = f'$elf=@{firmware}/zephyr/zephyr.elf\ninclude @{inside(base, profile["script"])}\n'
     else:
-        model = (Path(executable).resolve().parent / profile["model"]).read_text()
+        source = Path(executable).resolve().parent / profile["model"]
+        model = source.read_text()
+        # A copied descriptor loses the directory of a relative CPU base.
+        # Inline the pinned base before applying the board's offline edits.
+        model = re.sub(r'^using "\./([\w.-]+\.repl)"$', lambda m: inside(source.parent, m[1]).read_text(), model, flags=re.M)
         # Board-owned model corrections are profile data; never patch the delivered ELF.
         runtime = str(ROOT / "runtime")
         for old, new in profile.get("model_edits", []):
