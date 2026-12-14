@@ -1,6 +1,6 @@
 {
-  "board": "qemu_x86_64",
-  "application": "apps/playground",
+  "board": "esp32c3_supermini/esp32c3",
+  "application": "samples/hello_world",
   "kconfig_fragments": [],
   "devicetree_overlays": []
 }
