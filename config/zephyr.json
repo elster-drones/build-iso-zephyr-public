@@ -1,6 +1,7 @@
 {
   "board": "esp32c3_supermini/esp32c3",
   "application": "samples/hello_world",
+  "sysbuild": null,
   "kconfig_fragments": [],
   "devicetree_overlays": []
 }
