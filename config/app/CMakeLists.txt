@@ -26,6 +26,9 @@ if(NOT _hal_found)
   message(FATAL_ERROR "Pinned Espressif HAL not found in West manifest")
 endif()
 set(ZEPHYR_MODULES "${_modules}" CACHE STRING "Pinned West modules with staged RF libraries" FORCE)
+# After Zephyr discovers its modules, use its original verifier against the
+# isolated manifest. The project include runs before Zephyr adds drivers.
+set(CMAKE_PROJECT_Zephyr-Kernel_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/west-verify.cmake")
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(supermini_monitor)
 target_sources(app PRIVATE src/main.c)

@@ -1,0 +1,8 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Run the unmodified pinned West blob verifier against the staged manifest.
+set -eu
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$here"
+export PYTHONPATH="$ZEPHYR_BASE/scripts/west_commands:$ZEPHYR_BASE/scripts${PYTHONPATH:+:$PYTHONPATH}"
+exec python -m west "$@"

@@ -3,4 +3,4 @@
 *.pyc
 
 # zephyr blobs
-zephyr/blobs/lib
+# RF libraries are staged and pinned for offline firmware builds.

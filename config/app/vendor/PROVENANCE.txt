@@ -4,3 +4,7 @@ Upstream tarball SHA-256: 21962ff7942cd3140067d87576abbeae45bbe101537843449b68fb
 ESP32-C3 radio libraries were downloaded before assembly from URLs in the pinned
 zephyr/module.yml and each checked against its upstream SHA-256. The upstream
 license and notices are retained in the staged tree. No build-time download.
+All 54 libraries declared by the upstream module manifest were staged and
+hash-verified because the upstream driver verifies the whole module. The
+isolated West manifest runs the pinned upstream West blob verifier against the
+staged module, so no shared source cache is modified and no check is bypassed.

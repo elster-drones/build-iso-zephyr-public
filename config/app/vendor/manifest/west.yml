@@ -1,0 +1,9 @@
+manifest:
+  version: "0.13"
+  projects:
+    - name: hal_espressif
+      url: https://github.com/zephyrproject-rtos/hal_espressif
+      revision: f07465053c0f24aa254d9fdfd559f06879221073
+      path: hal-espressif
+  self:
+    west-commands: west-commands.yml
