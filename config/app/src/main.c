@@ -56,8 +56,11 @@ static int start_ap(void)
     if (!net_if_ipv4_set_netmask_by_addr(ap_iface, &addr, &mask)) return -3;
     net_if_ipv4_set_gw(ap_iface, &addr);
     if (net_dhcpv4_server_start(ap_iface, &pool)) return -4;
-    uint32_t a = sys_rand32_get(), b = sys_rand32_get();
-    snprintf(psk, sizeof(psk), "%08x%08x", a, b);
+    uint8_t random_bytes[8];
+    if (sys_csrand_get(random_bytes, sizeof(random_bytes)) != 0) return -5;
+    for (size_t i = 0; i < sizeof(random_bytes); i++) {
+        snprintf(psk + 2 * i, sizeof(psk) - 2 * i, "%02x", random_bytes[i]);
+    }
     cfg.ssid = (const uint8_t *)ssid; cfg.ssid_length = strlen(ssid);
     cfg.psk = (const uint8_t *)psk; cfg.psk_length = strlen(psk);
     cfg.channel = WIFI_CHANNEL_ANY; cfg.band = WIFI_FREQ_BAND_2_4_GHZ;

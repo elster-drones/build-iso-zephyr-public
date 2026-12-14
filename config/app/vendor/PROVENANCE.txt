@@ -1,0 +1,6 @@
+Espressif HAL: https://github.com/zephyrproject-rtos/hal_espressif
+Pinned revision f07465053c0f24aa254d9fdfd559f06879221073, as in the build's frozen West manifest.
+Upstream tarball SHA-256: 21962ff7942cd3140067d87576abbeae45bbe101537843449b68fbb6b40dc88c.
+ESP32-C3 radio libraries were downloaded before assembly from URLs in the pinned
+zephyr/module.yml and each checked against its upstream SHA-256. The upstream
+license and notices are retained in the staged tree. No build-time download.
