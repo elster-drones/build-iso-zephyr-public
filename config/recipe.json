@@ -221,7 +221,7 @@
   "zephyr": {
     "board": "esp32c3_supermini/esp32c3",
     "sysbuild": null,
-    "application": "samples/hello_world",
+    "application": "config/app",
     "kconfig_fragments": [],
     "devicetree_overlays": []
   },
@@ -249,7 +249,7 @@
     "local"
   ],
   "source_iso": null,
-  "description": "Exact Zephyr hello_world target requested; AP and security monitoring requested but not provided by stock sample.",
+  "description": "Custom security monitoring application derived from Zephyr hello_world for the exact ESP32-C3 SuperMini target, with a phone-accessible AP and passive Wi-Fi discovery.",
   "display_name": "ESP32-C3 SuperMini security monitor",
   "package_base": null,
   "build_strategy": "native",
